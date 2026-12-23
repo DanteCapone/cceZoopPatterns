@@ -52,14 +52,33 @@ for (m in names(rebuilt)) {
     ungroup() %>% filter(m!="coi" | average>.01) %>% mutate(signed=ifelse(ava>avb,average,-average))
   simper_taxa[[m]] <- unique(top$taxon)
   cluster_colours <- setNames(RColorBrewer::brewer.pal(4,"Set2"),1:4)
-  cap <- ggplot(xy,aes(CAP1,CAP2))+geom_polygon(data=xy %>% group_by(cluster) %>% slice(chull(CAP1,CAP2)),aes(fill=cluster,group=cluster),alpha=.4)+geom_point(aes(fill=cluster,shape=factor(max_size)),size=3)+scale_shape_manual(values=c(21,22,24),name="Size")
   vectors <- as.data.frame(scores(fit,display="bp")) %>% rownames_to_column("term")
-  cap <- cap+scale_fill_manual(values=cluster_colours)+theme_bw(base_size=10)+geom_segment(data=vectors,aes(x=0,y=0,xend=CAP1,yend=CAP2),inherit.aes=FALSE,arrow=arrow(length=unit(2,"mm")))+
-    ggrepel::geom_text_repel(data=vectors,aes(CAP1,CAP2,label=term),size=9/.pt,seed=123)
+  # CAP axis signs are arbitrary. Orient the COI hulls as in the submitted display.
+  display_sites <- xy
+  if(m=="coi") {
+    display_sites$CAP2 <- -display_sites$CAP2
+    vectors$CAP2 <- -vectors$CAP2
+  }
+  hulls <- display_sites %>% group_by(cluster) %>% slice(chull(CAP1,CAP2)) %>% ungroup()
+  centers <- display_sites %>% group_by(cluster) %>% summarise(across(c(CAP1,CAP2),median),.groups="drop")
+  perc <- 100 * fit$CCA$eig / sum(fit$CCA$eig)
+  cap <- ggplot(display_sites,aes(CAP1,CAP2))+
+    geom_polygon(data=hulls,aes(fill=cluster,colour=cluster,group=cluster),alpha=.5,show.legend=FALSE)+
+    geom_point(aes(fill=cluster,shape=factor(max_size)),size=3,alpha=.8)+
+    scale_shape_manual(values=c(21,22,24),labels=c("0.2–0.5","0.5–1","1–2"),name="Size class (mm)")+
+    scale_fill_manual(values=cluster_colours,guide="none")+scale_colour_manual(values=cluster_colours,guide="none")+
+    geom_segment(data=vectors,aes(x=0,y=0,xend=CAP1,yend=CAP2),inherit.aes=FALSE,
+                 colour="grey40",arrow=arrow(length=unit(2,"mm")))+
+    ggrepel::geom_label_repel(data=vectors,aes(CAP1*.92,CAP2*.92,label=term),size=9/.pt,
+                             box.padding=.5,seed=123,label.padding=unit(.12,"lines"))+
+    ggrepel::geom_label_repel(data=centers,aes(CAP1,CAP2,label=cluster,fill=cluster),size=10/.pt,
+                             fontface="bold",alpha=.85,seed=123,show.legend=FALSE)+
+    labs(x=sprintf("CAP1 (%.1f%%)",perc[1]),y=sprintf("CAP2 (%.1f%%)",perc[2]),tag="A")+
+    theme_minimal()+theme(panel.grid=element_blank(),legend.position="bottom")
   sub <- filter(top,comparison %in% c("1_2","3_4","1_3","2_4"))
   sub <- sub %>% mutate(comparison=factor(comparison,levels=c("1_2","3_4","1_3","2_4")),higher=if_else(ava>avb,substr(comparison,1,1),substr(comparison,3,3)))
   bars <- ggplot(sub,aes(signed,reorder(taxon,signed),fill=higher))+geom_col(colour="black",linewidth=.2)+scale_fill_manual(values=cluster_colours)+theme_light(base_size=10)+geom_errorbar(aes(xmin=signed-sd,xmax=signed+sd),width=.2,orientation="y")+
-    facet_grid(comparison~.,scales="free_y",space="free_y")+labs(x="Contribution to dissimilarity",y=NULL)+theme(legend.position="none",axis.text.y=element_text(size=9,face="italic"),strip.background=element_rect(fill="#2E3440"),strip.text=element_text(colour="white"))
+    facet_grid(comparison~.,scales="free_y",space="free_y")+labs(x="Contribution to dissimilarity",y=NULL,tag="B")+theme(legend.position="none",axis.text.y=element_text(size=9,face="italic"),strip.background=element_rect(fill="#2E3440"),strip.text=element_text(colour="white"))
   plot_out(cap+bars+plot_layout(widths=c(1,1.4)),if(m=="coi") "6" else "S12",width=10,height=8)
   if(m=="coi") {
     long <- as.data.frame(community[,simper_taxa[[m]],drop=FALSE]) %>% rownames_to_column("Sample_ID") %>%
