@@ -1,0 +1,11 @@
+private/
+logs/
+data/raw/
+data/processed/
+tables/
+figures/
+.Rhistory
+.RData
+Rplots.pdf
+renv/library/
+renv/staging/

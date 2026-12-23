@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "Please cite this analysis software and the associated manuscript when using this work."
+title: "California Current zooplankton biomass size spectra and community composition"
+type: software
+authors:
+  - family-names: Capone
+    given-names: Dante A.
+    orcid: "https://orcid.org/0009-0005-1232-359X"
+repository-code: "https://github.com/DanteCapone/cceZoopPatterns"
+license: MIT

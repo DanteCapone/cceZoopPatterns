@@ -1,0 +1,51 @@
+metadata_input <- read.csv(input("env_metadata_analysis.csv"))
+metadata <- metadata_input %>% select(-matches("^X([.][0-9]+)?$")) %>% distinct()
+stopifnot(!anyDuplicated(metadata$Sample_ID))
+station <- metadata %>% distinct(Sample_ID_short, PC1, PC2, offshore_onshore, cycle, day_night_0_1, distance_from_shore)
+stopifnot(!anyDuplicated(station$Sample_ID_short))
+rebuilt <- list()
+stats <- list()
+taxonomy_counts <- list()
+order_counts <- list()
+for (m in c("coi","18s")) {
+  tax <- read.csv(input(paste0("taxa_",m,"_holo_qc.csv")))
+  full <- read.csv(input(paste0("taxa_",m,"_qc.csv")))
+  b <- build_marker_counts(m,tax,metadata)
+  original <- readRDS(input(paste0("ps_raw_",m,".rds")))
+  mat <- as(otu_table(b$ps),"matrix")
+  orig <- as(otu_table(original),"matrix")
+  stopifnot(setequal(rownames(mat),rownames(orig)),setequal(colnames(mat),colnames(orig)),
+            all(mat==orig[rownames(mat),colnames(mat)]))
+  b$grouped <- aggregate_marker_taxa(b$ps,m)
+  b$index <- index_phyloseq(b$grouped)
+  rebuilt[[m]] <- b
+  stats[[m]] <- tibble(marker=m,run=1:2,reads=b$run_reads,run_ASVs=b$run_features,union_ASVs=length(b$raw_ids),
+    samples=ncol(mat),retained=nrow(mat),positive_before=sum(rowSums(b$before_normalization)>0),
+    positive_after=sum(rowSums(mat)>0),merged_counts=sum(b$before_normalization),normalized_counts=sum(mat),
+    grouped_taxa=ntaxa(b$grouped),positive_groups=ntaxa(b$index))
+  taxonomy_counts[[m]] <- bind_rows(summarize_asv_taxonomy(full,m,"Vetted"),summarize_asv_taxonomy(tax,m,"Holoplankton"),
+    summarize_asv_taxonomy(tax,m,"Positive normalized",rownames(mat)[rowSums(mat)>0]))
+  order_counts[[m]] <- tax %>% group_by(Order) %>% summarise(marker=m,ASVs=n_distinct(Hash),
+    named_species=n_distinct(Species[!is.na(Species) & !Species %in% c("other","Species","")]),.groups="drop")
+}
+table_out(bind_rows(stats),"sequence_stages")
+table_out(bind_rows(taxonomy_counts),"TableS2","corrected")
+table_out(bind_rows(order_counts),"order_counts")
+scan_raw <- read_ecotaxa_export(input("ecotaxa_export__TSV_8030_20250626_2321.tsv"))
+table_out(count(scan_raw,object_annotation_category,object_annotation_status,name="images"),"TableS3_all_statuses")
+scan_meta <- prepare_zooscan_metadata(input("env_metadata_analysis.csv"))
+zoo <- derive_zooscan_summaries(scan_raw,scan_meta)
+table_out(zoo$biomass,"zooscan_abundance_biomass","corrected")
+fig4 <- make_zooscan_figure4(zoo$esd,zoo$biomass)
+plot_out(fig4$plot,"4","corrected",11,7)
+table_out(fig4$esd_tests,"ESD_pc1","corrected")
+table_out(fig4$biomass_tests,"biomass_pc1","corrected")
+archived_biomass <- read.csv(input("zooscan_by_sample_biomass_esd.csv")) %>% filter(size_fraction_numeric %in% c(.2,.5,1,2))
+baseline4 <- make_zooscan_figure4(filter(zoo$esd,size_fraction_numeric!=2),archived_biomass)
+plot_out(baseline4$plot,"4","baseline",11,7)
+table_out(baseline4$biomass_tests,"biomass_pc1")
+table_out(baseline4$esd_tests,"ESD_pc1")
+bio <- read.csv(input("zooscan_by_sample_biomass_esd.csv")) %>% filter(Sample_ID_short!="CT1-T4-H31",object_annotation_category!="Eumalacostraca")
+keys <- c("Sample_ID_short","size_fraction_numeric")
+unique_bio <- distinct(bio,across(all_of(keys)),dryweight_C_mg_m2_sample)
+stopifnot(!anyDuplicated(unique_bio[keys]))

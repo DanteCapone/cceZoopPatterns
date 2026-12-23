@@ -1,0 +1,29 @@
+display,subject,reconstructed_script,primary_output,additional_outputs
+1,"Environmental PCA, contributions and sampling map",scripts/04_environment.R,figures/baseline/Fig1.png,
+2,Zoo- and phytoplankton richness along PC1,scripts/04_environment.R,figures/baseline/Fig2.png,
+3,Holoplankton order proportions,scripts/04_environment.R,figures/baseline/Fig3.png,
+4,Imaged body size and carbon biomass,scripts/01_inputs.R,figures/baseline/Fig4.png,figures/corrected/Fig4.png
+5,Indicators and focal taxon maps,scripts/05_community.R,figures/baseline/Fig5.png,
+6,"COI CAP, k-means and SIMPER",scripts/05_community.R,figures/baseline/Fig6.png,
+7,Selected taxa and NBSS slope,scripts/06_models.R,figures/baseline/Fig7.png,figures/sensitivity/Fig7.png
+S1,Station dendrogram,scripts/04_environment.R,figures/baseline/FigS1.png,
+S2,Environmental correlation matrix,scripts/04_environment.R,figures/baseline/FigS2.png,figures/corrected/FigS2.png
+S3,Environmental station series,scripts/04_environment.R,figures/baseline/FigS3.png,
+S4,Surface phytoplankton composition and richness,scripts/04_environment.R; scripts/phyto.R,figures/baseline/FigS4.png,
+S5,Biomass–richness by fraction,scripts/03_richness.R,figures/baseline/FigS5.png,figures/corrected/FigS5.png
+S6,Surface and animal richness by fraction,scripts/03_richness.R,figures/baseline/FigS6.png,
+S7,Pooled biomass and zooplankton richness,scripts/03_richness.R,figures/baseline/FigS7.png,figures/corrected/FigS7.png
+S8,Signed surface and animal richness associations,scripts/03_richness.R,figures/baseline/FigS8.png,
+S9,Pooled cross-trophic richness,scripts/03_richness.R,figures/baseline/FigS9.png,figures/corrected/FigS9.png
+S10,Taxon ESD across PC1,scripts/02_spectra.R,figures/baseline/FigS10.png,
+S11,Taxon-level individual carbon versus PC1,scripts/02_spectra.R,figures/baseline/FigS11.png,
+S12,18S CAP and SIMPER,scripts/05_community.R,figures/baseline/FigS12.png,
+S13,COI SIMPER taxa along environmental PC1,scripts/05_community.R,figures/baseline/FigS13.png,
+S14,Individual spectra,scripts/02_spectra.R,figures/baseline/FigS14.png,figures/corrected/FigS14.png
+S15,Spectral parameters versus PC1 and each other,scripts/02_spectra.R,figures/baseline/FigS15.png,figures/corrected/FigS15.png
+S16,Spectral parameters versus coastal distance,scripts/02_spectra.R,figures/baseline/FigS16.png,figures/corrected/FigS16.png
+S17,All retained taxa and NBSS slope,scripts/06_models.R,figures/baseline/FigS17.png,figures/sensitivity/FigS17.png
+S18,Day/night NMDS by marker,scripts/05_community.R,figures/baseline/FigS18.png,
+Table S1,Environmental predictors,scripts/check_tables.R,tables/baseline/TableS1.csv,
+Table S2,Marker and rank counts,scripts/01_inputs.R,tables/corrected/TableS2.csv,
+Table S3,Counts of annotated objects,scripts/check_tables.R,tables/baseline/TableS3.csv,
