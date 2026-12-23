@@ -78,3 +78,7 @@ MIT License (see LICENSE).
 
 ## Contact
 Questions: open a GitHub issue or contact the corresponding author(s) listed in the manuscript.
+
+## Reproduce the manuscript figures
+
+The [manuscript workflow](reproduction/README.md) rebuilds Figures 1–7 and S1–S18 and writes 600-dpi PNGs. The [input manifest](reproduction/data/inputs.csv) identifies the exact data snapshots and the [figure index](reproduction/figure_index.csv) lists their generating scripts.
